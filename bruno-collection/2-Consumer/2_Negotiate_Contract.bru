@@ -1,0 +1,60 @@
+meta {
+  name: 2. Negotiate Contract
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{consumerUrl}}/management/v3/contractnegotiations
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "@context": {
+      "@vocab": "https://w3id.org/edc/v0.0.1/ns/",
+      "edc": "https://w3id.org/edc/v0.0.1/ns/",
+      "odrl": "http://www.w3.org/ns/odrl/2/"
+    },
+    "@type": "ContractRequest",
+    "counterPartyAddress": "{{providerProtocolUrl}}",
+    "protocol": "dataspace-protocol-http",
+    "policy": {
+      "@context": "http://www.w3.org/ns/odrl.jsonld",
+      "@id": "policy-combined",
+      "@type": "odrl:Offer",
+      "assigner": "provider",
+      "target": "asset-1",
+      "permission": [
+        {
+          "odrl:action": {
+            "@id": "odrl:use"
+          },
+          "odrl:constraint": [
+            {
+              "odrl:leftOperand": {
+                "@id": "edc:role"
+              },
+              "odrl:operator": {
+                "@id": "odrl:eq"
+              },
+              "odrl:rightOperand": "partner"
+            },
+            {
+              "odrl:leftOperand": {
+                "@id": "edc:region"
+              },
+              "odrl:operator": {
+                "@id": "odrl:eq"
+              },
+              "odrl:rightOperand": "EU"
+            }
+          ]
+        }
+      ],
+      "prohibition": [],
+      "obligation": []
+    }
+  }
+}

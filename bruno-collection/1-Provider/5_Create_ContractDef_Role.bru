@@ -1,0 +1,34 @@
+meta {
+  name: 5. Create Contract Def (Role)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{providerUrl}}/management/v3/contractdefinitions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "@id": "contract-def-role",
+    "privateProperties": {
+      "name": "Contract Def Role Only",
+      "https://w3id.org/edc/v0.0.1/ns/tenantId": "default"
+    },
+    "accessPolicyId": "policy-role",
+    "contractPolicyId": "policy-role",
+    "assetsSelector": [
+      {
+        "@type": "CriterionDto",
+        "operandLeft": "https://w3id.org/edc/v0.0.1/ns/id",
+        "operator": "=",
+        "operandRight": "asset-1"
+      }
+    ],
+    "@context": {
+      "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
+    }
+  }
+}

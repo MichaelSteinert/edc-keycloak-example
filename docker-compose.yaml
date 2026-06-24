@@ -1,0 +1,191 @@
+version: "3.9"
+services:
+  provider:
+    build:
+      context: .
+      dockerfile: edc/connector/Dockerfile
+    ports:
+      - 19191:19191 # health check
+      - 19193:19193 # management endpoint
+      - 19194:19194 # ds protocol
+      - 19291:19291 # public endpoint
+      - 19199:19199 # federated catalog endpoint
+    volumes:
+      - ./edc/vault.properties:/resources/vault.properties
+      - ./edc/nodes.properties:/resources/nodes.properties
+    environment:
+      EDC_VAULT_FILE_PATH: /resources/vault.properties
+      EDC_DSP_CALLBACK_ADDRESS: http://provider:19194/protocol
+      EDC_DATAPLANE_API_PUBLIC_BASEURL: http://provider:19291/public
+      EDC_DATAPLANE_PROXY_PUBLIC_ENDPOINT: http://provider:19291/public
+      WEB_HTTP_PORT: 19191
+      WEB_HTTP_PATH: /api
+      WEB_HTTP_MANAGEMENT_PORT: 19193
+      WEB_HTTP_MANAGEMENT_PATH: /management
+      WEB_HTTP_PROTOCOL_PORT: 19194
+      WEB_HTTP_PROTOCOL_PATH: /protocol
+      WEB_HTTP_CATALOG_PORT: 19199
+      WEB_HTTP_CATALOG_PATH: /catalog
+      EDC_PUBLIC_KEY_ALIAS: public-key
+      EDC_TRANSFER_PROXY_TOKEN_SIGNER_PRIVATEKEY_ALIAS: private-key
+      EDC_TRANSFER_PROXY_TOKEN_VERIFIER_PUBLICKEY_ALIAS: public-key
+      WEB_HTTP_PUBLIC_PORT: 19291
+      WEB_HTTP_PUBLIC_PATH: /public
+      WEB_HTTP_CONTROL_PORT: 19192
+      WEB_HTTP_CONTROL_PATH: /control
+      EDC_DATASOURCE_DEFAULT_URL: jdbc:postgresql://postgres:5432/dataspace?currentSchema=provider
+      EDC_DATASOURCE_DEFAULT_USER: user
+      EDC_DATASOURCE_DEFAULT_PASSWORD: postgres
+      EDC_SQL_SCHEMA_AUTOCREATE: true
+      EDC_OAUTH_TOKEN_URL: http://keycloak:8080/realms/dataspace/protocol/openid-connect/token
+      EDC_OAUTH_PROVIDER_JWKS_URL: http://keycloak:8080/realms/dataspace/protocol/openid-connect/certs
+      EDC_OAUTH_CERTIFICATE_ALIAS: public-key
+      EDC_OAUTH_PRIVATE_KEY_ALIAS: private-key
+      EDC_OAUTH_CLIENT_ID: provider
+      EDC_OAUTH_PROVIDER_AUDIENCE: http://keycloak:8080/realms/dataspace
+      EDC_OAUTH_VALIDATION_NBF_LEEWAY: 20
+      EDC_OAUTH_VALIDATION_ISSUED_AT_LEEWAY: 5
+      EDC_AGENT_IDENTITY_KEY: participant_id
+      EDC_PARTICIPANT_ID: provider
+      EDC_NODES_FILE_PATH: /resources/nodes.properties
+      EDC_OAUTH2_JWKS_URL: http://keycloak:8080/realms/dataspace/protocol/openid-connect/certs
+      EDC_OAUTH2_ISSUER: http://keycloak:8080/realms/dataspace
+      EDC_API_AUTH_TYPE: oauth2
+      EDC_WEB_HTTP_AUTHENTICATION_TYPE: oauth2
+      EDC_OAUTH_CLAIMS_PARTICIPANT_ROLE: role
+      EDC_OAUTH_CLAIMS_PARTICIPANT_REGION: region
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:19191/api/check/health"]
+      interval: 20s
+      timeout: 20s
+      retries: 5
+    depends_on:
+      keycloak:
+        condition: service_healthy
+        restart: true
+
+  consumer:
+    build:
+      context: .
+      dockerfile: edc/connector/Dockerfile
+    ports:
+      - 29191:29191 # health check
+      - 29193:29193 # management endpoint
+      - 29194:29194 # ds protocol
+      - 29291:29291 # public endpoint
+      - 29199:29199 # federated catalog endpoint
+    volumes:
+      - ./edc/vault.properties:/resources/vault.properties
+      - ./edc/nodes.properties:/resources/nodes.properties
+    environment:
+      EDC_VAULT_FILE_PATH: /resources/vault.properties
+      EDC_DSP_CALLBACK_ADDRESS: http://consumer:29194/protocol
+      EDC_DATAPLANE_API_PUBLIC_BASEURL: http://consumer:29291/public
+      EDC_DATAPLANE_PROXY_PUBLIC_ENDPOINT: http://consumer:29291/public
+      WEB_HTTP_PORT: 29191
+      WEB_HTTP_PATH: /api
+      WEB_HTTP_MANAGEMENT_PORT: 29193
+      WEB_HTTP_MANAGEMENT_PATH: /management
+      WEB_HTTP_PROTOCOL_PORT: 29194
+      WEB_HTTP_PROTOCOL_PATH: /protocol
+      WEB_HTTP_CATALOG_PORT: 29199
+      WEB_HTTP_CATALOG_PATH: /catalog
+      EDC_PUBLIC_KEY_ALIAS: public-key
+      EDC_TRANSFER_PROXY_TOKEN_SIGNER_PRIVATEKEY_ALIAS: private-key
+      EDC_TRANSFER_PROXY_TOKEN_VERIFIER_PUBLICKEY_ALIAS: public-key
+      WEB_HTTP_PUBLIC_PORT: 29291
+      WEB_HTTP_PUBLIC_PATH: /public
+      WEB_HTTP_CONTROL_PORT: 29192
+      WEB_HTTP_CONTROL_PATH: /control
+      EDC_DATASOURCE_DEFAULT_URL: jdbc:postgresql://postgres:5432/dataspace?currentSchema=consumer
+      EDC_DATASOURCE_DEFAULT_USER: user
+      EDC_DATASOURCE_DEFAULT_PASSWORD: postgres
+      EDC_SQL_SCHEMA_AUTOCREATE: true
+      EDC_OAUTH_TOKEN_URL: http://keycloak:8080/realms/dataspace/protocol/openid-connect/token
+      EDC_OAUTH_PROVIDER_JWKS_URL: http://keycloak:8080/realms/dataspace/protocol/openid-connect/certs
+      EDC_OAUTH_CERTIFICATE_ALIAS: public-key
+      EDC_OAUTH_PRIVATE_KEY_ALIAS: private-key
+      EDC_OAUTH_CLIENT_ID: consumer
+      EDC_OAUTH_PROVIDER_AUDIENCE: http://keycloak:8080/realms/dataspace
+      EDC_OAUTH_VALIDATION_NBF_LEEWAY: 20
+      EDC_OAUTH_VALIDATION_ISSUED_AT_LEEWAY: 5
+      EDC_AGENT_IDENTITY_KEY: participant_id
+      EDC_PARTICIPANT_ID: consumer
+      EDC_NODES_FILE_PATH: /resources/nodes.properties
+      EDC_OAUTH2_JWKS_URL: http://keycloak:8080/realms/dataspace/protocol/openid-connect/certs
+      EDC_OAUTH2_ISSUER: http://keycloak:8080/realms/dataspace
+      EDC_API_AUTH_TYPE: oauth2
+      EDC_WEB_HTTP_AUTHENTICATION_TYPE: oauth2
+      EDC_OAUTH_CLAIMS_PARTICIPANT_ROLE: role
+      EDC_OAUTH_CLAIMS_PARTICIPANT_REGION: region
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:29191/api/check/health"]
+      interval: 20s
+      timeout: 20s
+      retries: 5
+    depends_on:
+      keycloak:
+        condition: service_healthy
+        restart: true
+
+  postgres:
+    container_name: postgres
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: dataspace
+    image: postgres:17
+    ports:
+      - "5432:5432"
+    configs:
+      - source: postgres_init_sql
+        target: /docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0.3
+    command: start-dev --import-realm
+    ports:
+      - "8080:8080"
+    environment:
+      - KC_DB=postgres
+      - KC_DB_URL=jdbc:postgresql://postgres:5432/dataspace
+      - KC_DB_USERNAME=user
+      - KC_DB_PASSWORD=postgres
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
+    volumes:
+      - ./keycloak/realm-export-dataspace.json:/opt/keycloak/data/import/dataspace-realm.json
+    healthcheck:
+        test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/8080 || exit 1"]
+        interval: 30s
+        timeout: 10s
+        start_period: 30s
+        retries: 5
+    depends_on:
+      postgres:
+        condition: service_healthy
+        restart: true
+
+  init-provider-data:
+    image: alpine/curl
+    volumes:
+      - ./initialization/init.sh:/scripts/init.sh
+    working_dir: /scripts
+    environment:
+      - EDC_BASE_URL=http://provider:19193
+    command: /scripts/init.sh
+    depends_on:
+      provider:
+        condition: service_healthy
+        restart: true
+
+configs:
+  postgres_init_sql:
+    content: |
+      CREATE SCHEMA IF NOT EXISTS provider;
+      CREATE SCHEMA IF NOT EXISTS consumer;

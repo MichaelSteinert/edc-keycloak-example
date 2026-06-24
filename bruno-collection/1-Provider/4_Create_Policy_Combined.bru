@@ -1,0 +1,58 @@
+meta {
+  name: 4. Create Policy (Combined)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{providerUrl}}/management/v3/policydefinitions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "@id": "policy-combined",
+    "privateProperties": {
+      "name": "Role and Region Policy",
+      "https://w3id.org/edc/v0.0.1/ns/tenantId": "default"
+    },
+    "policy": {
+      "@type": "odrl:Set",
+      "odrl:permission": [
+        {
+          "odrl:action": {
+            "@id": "odrl:use"
+          },
+          "odrl:constraint": [
+            {
+              "@type": "AtomicConstraint",
+              "odrl:leftOperand": {
+                "@id": "edc:role"
+              },
+              "odrl:operator": {
+                "@id": "odrl:eq"
+              },
+              "odrl:rightOperand": "partner"
+            },
+            {
+              "@type": "AtomicConstraint",
+              "odrl:leftOperand": {
+                "@id": "edc:region"
+              },
+              "odrl:operator": {
+                "@id": "odrl:eq"
+              },
+              "odrl:rightOperand": "EU"
+            }
+          ]
+        }
+      ]
+    },
+    "@context": {
+      "@vocab": "https://w3id.org/edc/v0.0.1/ns/",
+      "edc": "https://w3id.org/edc/v0.0.1/ns/",
+      "odrl": "http://www.w3.org/ns/odrl/2/"
+    }
+  }
+}

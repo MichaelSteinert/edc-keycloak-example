@@ -1,0 +1,48 @@
+meta {
+  name: 2. Create Policy (Role)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{providerUrl}}/management/v3/policydefinitions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "@id": "policy-role",
+    "privateProperties": {
+      "name": "Role Partner Policy",
+      "https://w3id.org/edc/v0.0.1/ns/tenantId": "default"
+    },
+    "policy": {
+      "@type": "odrl:Set",
+      "odrl:permission": [
+        {
+          "odrl:action": {
+            "@id": "odrl:use"
+          },
+          "odrl:constraint": [
+            {
+              "@type": "AtomicConstraint",
+              "odrl:leftOperand": {
+                "@id": "edc:role"
+              },
+              "odrl:operator": {
+                "@id": "odrl:eq"
+              },
+              "odrl:rightOperand": "partner"
+            }
+          ]
+        }
+      ]
+    },
+    "@context": {
+      "@vocab": "https://w3id.org/edc/v0.0.1/ns/",
+      "edc": "https://w3id.org/edc/v0.0.1/ns/",
+      "odrl": "http://www.w3.org/ns/odrl/2/"
+    }
+  }
+}

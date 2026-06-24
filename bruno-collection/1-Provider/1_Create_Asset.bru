@@ -1,0 +1,36 @@
+meta {
+  name: 1. Create Asset
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{providerUrl}}/management/v3/assets
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "@id": "asset-1",
+    "properties": {
+      "contenttype": "application/json",
+      "name": "Generic API Asset",
+      "description": "API Asset for testing claims"
+    },
+    "privateProperties": {
+      "https://w3id.org/edc/v0.0.1/ns/tenantId": "default"
+    },
+    "dataAddress": {
+      "type": "HttpData",
+      "proxyPath": "false",
+      "proxyQueryParams": "true",
+      "proxyBody": "false",
+      "proxyMethod": "false",
+      "baseUrl": "https://jsonplaceholder.typicode.com/todos/1"
+    },
+    "@context": {
+      "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
+    }
+  }
+}

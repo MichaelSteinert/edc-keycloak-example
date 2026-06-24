@@ -1,0 +1,34 @@
+meta {
+  name: 7. Create Contract Def (Combined)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{providerUrl}}/management/v3/contractdefinitions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "@id": "contract-def-combined",
+    "privateProperties": {
+      "name": "Contract Def Combined Claims",
+      "https://w3id.org/edc/v0.0.1/ns/tenantId": "default"
+    },
+    "accessPolicyId": "policy-combined",
+    "contractPolicyId": "policy-combined",
+    "assetsSelector": [
+      {
+        "@type": "CriterionDto",
+        "operandLeft": "https://w3id.org/edc/v0.0.1/ns/id",
+        "operator": "=",
+        "operandRight": "asset-1"
+      }
+    ],
+    "@context": {
+      "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
+    }
+  }
+}

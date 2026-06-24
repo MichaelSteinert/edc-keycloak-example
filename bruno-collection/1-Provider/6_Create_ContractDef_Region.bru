@@ -1,0 +1,34 @@
+meta {
+  name: 6. Create Contract Def (Region)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{providerUrl}}/management/v3/contractdefinitions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "@id": "contract-def-region",
+    "privateProperties": {
+      "name": "Contract Def Region Only",
+      "https://w3id.org/edc/v0.0.1/ns/tenantId": "default"
+    },
+    "accessPolicyId": "policy-region",
+    "contractPolicyId": "policy-region",
+    "assetsSelector": [
+      {
+        "@type": "CriterionDto",
+        "operandLeft": "https://w3id.org/edc/v0.0.1/ns/id",
+        "operator": "=",
+        "operandRight": "asset-1"
+      }
+    ],
+    "@context": {
+      "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
+    }
+  }
+}

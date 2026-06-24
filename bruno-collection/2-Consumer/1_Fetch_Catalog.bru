@@ -1,0 +1,21 @@
+meta {
+  name: 1. Fetch Catalog
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{consumerUrl}}/management/v3/catalog/request
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "@context": {
+      "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
+    },
+    "counterPartyAddress": "{{providerProtocolUrl}}",
+    "protocol": "dataspace-protocol-http"
+  }
+}

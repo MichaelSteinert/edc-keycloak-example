@@ -1,0 +1,32 @@
+meta {
+  name: 3. Start Transfer
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{consumerUrl}}/management/v3/transferprocesses
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "@context": {
+      "@vocab": "https://w3id.org/edc/v0.0.1/ns/"
+    },
+    "@type": "TransferRequestDto",
+    "connectorId": "provider",
+    "counterPartyAddress": "{{providerProtocolUrl}}",
+    "contractId": "<REPLACE_WITH_AGREEMENT_ID>",
+    "assetId": "asset-1",
+    "protocol": "dataspace-protocol-http",
+    "transferType": "HttpData-PULL",
+    "dataDestination": {
+        "type": "HttpData"
+    },
+    "privateProperties": {
+        "https://w3id.org/edc/v0.0.1/ns/tenantId": "default"
+    }
+  }
+}

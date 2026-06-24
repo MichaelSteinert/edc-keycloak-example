@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "EDC Connectors (Claims)",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}
